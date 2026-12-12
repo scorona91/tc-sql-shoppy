@@ -1,5 +1,5 @@
-import pathlib
 import os
+import pathlib
 import random
 import sqlite3
 from datetime import date, timedelta
@@ -71,14 +71,22 @@ def main():
     prov_ids = [r[0] for r in con.execute("SELECT id_proveedor FROM proveedores").fetchall()]
     pieza_ids = [r[0] for r in con.execute("SELECT id_pieza FROM piezas").fetchall()]
 
-    hoy = date.today()
-    inicio = hoy - timedelta(days=760)
+    hoy = date(2026, 11, 30)
+    inicio = date(2024, 12, 1)
     dias_totales = (hoy - inicio).days
+
+    piezas_proveedor_unico = pieza_ids[:10]
+    proveedor_asignado_unico = {pid: random.choice(prov_ids) for pid in piezas_proveedor_unico}
+    piezas_multiprov = pieza_ids[10:]
 
     suministros = []
     for _ in range(3200):
-        pid_prov = random.choice(prov_ids)
-        pid_pieza = random.choice(pieza_ids)
+        if random.random() < 0.25:
+            pid_pieza = random.choice(piezas_proveedor_unico)
+            pid_prov = proveedor_asignado_unico[pid_pieza]
+        else:
+            pid_pieza = random.choice(piezas_multiprov)
+            pid_prov = random.choice(prov_ids)
         fecha = (inicio + timedelta(days=random.randint(0, dias_totales))).isoformat()
         cantidad = random.randint(5, 250)
         suministros.append((pid_prov, pid_pieza, fecha, cantidad))
